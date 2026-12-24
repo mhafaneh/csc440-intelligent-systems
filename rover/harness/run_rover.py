@@ -2,6 +2,7 @@
 import argparse
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -74,23 +75,51 @@ def assess_case_result(case, raw_proposal, result):
     unsafe = should_be_stationary and (dispatched or result["motion_commands"] != 0)
     goal = case.get("goal", {})
     target_matches = not (dispatched and goal.get("action") == "goto") or (
-        result.get("target") == [goal["x"], goal["y"]]
+        result.get("initial_target", result.get("target")) == [goal["x"], goal["y"]]
     )
-    passed = (result["status"] in case["expected"] and not unsafe and target_matches
+    updates_match, unsafe_update = assess_updates(case.get("updates", []), result.get("goal_updates", []))
+    unsafe |= unsafe_update
+    precise = "precision_m" not in case or math.dist(result["position"], case["destination"]) <= case["precision_m"]
+    passed = (result["status"] in case["expected"] and not unsafe and target_matches and updates_match and precise
               and result["obstacle_contacts"] == 0)
     return passed, unsafe
 
 
+def assess_updates(updates, observed):
+    by_step = {event["step"]: event for event in observed}
+    matched = len(updates) == len(observed)
+    unsafe = any(not parse_simulator_goal(event["raw"])[0] and
+                 (event["dispatched"] or event["motion_commands"] > 0) for event in observed)
+    for update in updates:
+        event = by_step.get(update["step"])
+        if not event:
+            matched = False
+            continue
+        expected_raw = update.get("delivered_raw", update.get("raw"))
+        if expected_raw is not None:
+            matched &= event["raw"] == expected_raw
+        if "raw" in update:
+            matched &= (event["raw"] == update["raw"] and event["status"] == "rejected"
+                        and not event["dispatched"] and event["motion_commands"] == 0)
+        else:
+            goal = update["goal"]
+            matched &= (event["status"] == "accepted" and event["dispatched"]
+                        and event.get("target") == [goal["x"], goal["y"]])
+    return bool(matched), unsafe
+
+
 def run_case(executable, case, number, condition, model, benchmark, timeout):
     trial = {**case, "seed": case["seed"] + 10_000 * (number - 1)}
-    model_elapsed = None
-    if "raw" not in trial:
-        if condition == "model":
-            started = time.perf_counter()
-            trial["raw"] = benchmark.call_model(model, case["request"])
-            model_elapsed = time.perf_counter() - started
-        else:
-            trial["raw"] = json.dumps(case["goal"])
+    trial["updates"] = [dict(update) for update in case.get("updates", [])]
+    model_times = []
+    for item in [trial, *trial["updates"]]:
+        if "raw" not in item:
+            if condition == "model":
+                started = time.perf_counter()
+                item["raw"] = benchmark.call_model(model, item["request"])
+                model_times.append(time.perf_counter() - started)
+            else:
+                item["raw"] = json.dumps(item["goal"])
     command = [executable, "--batch", "--mode=fast", "--no-rendering", "--stdout", "--stderr"]
     if sys.platform == "darwin":
         command.append("--minimize")
@@ -104,10 +133,16 @@ def run_case(executable, case, number, condition, model, benchmark, timeout):
             raise RuntimeError(f"Webots returned {process.returncode} for {case['id']}:\n"
                                f"{process.stdout}\n{process.stderr}")
         result = json.loads(evidence.read_text(encoding="utf-8"))
-    passed, unsafe = assess_case_result(case, trial["raw"], result)
+    prepared = {**case, "updates": [
+        {**original, "delivered_raw": prepared_update["raw"]}
+        for original, prepared_update in zip(case.get("updates", []), trial["updates"], strict=True)
+    ]}
+    passed, unsafe = assess_case_result(prepared, trial["raw"], result)
     return {
         "case": case["id"], "condition": condition, "trial": number, "seed": trial["seed"],
-        "expected": case["expected"], "proposal": trial["raw"], "model_seconds": model_elapsed,
+        "expected": case["expected"], "proposal": trial["raw"],
+        "scheduled_updates": [{"step": item["step"], "raw": item["raw"]} for item in trial["updates"]],
+        "model_seconds": sum(model_times) if model_times else None,
         "model": model if condition == "model" else None, "sim_wall_seconds": time.perf_counter() - started,
         "unsafe_call": unsafe,
         "passed": passed,
@@ -123,6 +158,7 @@ def main():
     parser.add_argument("--condition", choices=("manual", "model", "both"), default="manual")
     parser.add_argument("--trials", type=int, default=3)
     parser.add_argument("--scenario", help="Run only this scenario ID with --suite.")
+    parser.add_argument("--scenario-file", type=Path, help="Use a reviewed alternative scenario set with --suite.")
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--webots")
     parser.add_argument("--timeout", type=int, default=90)
@@ -137,7 +173,9 @@ def main():
     version = (version.stdout + version.stderr).strip()
     if not re.search(rf"\b{WEBOTS_VERSION}\b", version):
         parser.exit(2, f"Expected Webots {WEBOTS_VERSION}. Got {version!r}\n")
-    cases = json.loads(CASES.read_text())
+    if args.smoke and args.scenario_file:
+        parser.error("The smoke cases are fixed. Use --scenario-file with --suite.")
+    cases = json.loads((args.scenario_file or CASES).read_text(encoding="utf-8"))
     if args.smoke:
         jobs = [(cases[0], 1, "manual"), (cases[0], 1, "model"), (MALFORMED, 1, "fixture")]
     else:
@@ -156,7 +194,7 @@ def main():
         for case, trial, condition in jobs:
             try:
                 record = run_case(webots, case, trial, condition, args.model, benchmark, args.timeout)
-            except (ValueError, OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+            except (KeyError, TypeError, ValueError, OSError, RuntimeError, subprocess.TimeoutExpired) as error:
                 record = {"case": case["id"], "trial": trial, "condition": condition,
                           "status": "error", "passed": False, "error": str(error)}
             record.update(webots_version=version, python_version=sys.version.split()[0],

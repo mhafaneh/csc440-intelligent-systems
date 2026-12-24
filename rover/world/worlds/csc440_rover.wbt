@@ -40,6 +40,28 @@ DEF COURSE_OBSTACLE Solid {
   ]
   boundingObject Box { size 0.10 0.10 0.11 }
 }
+DEF COURSE_RAIL_NORTH Solid {
+  translation 2 0.1 0.055
+  name "north passage rail"
+  children [
+    Shape {
+      appearance PBRAppearance { baseColor 0.76 0.25 0.14 }
+      geometry Box { size 0.32 0.04 0.11 }
+    }
+  ]
+  boundingObject Box { size 0.32 0.04 0.11 }
+}
+DEF COURSE_RAIL_SOUTH Solid {
+  translation 2 -0.1 0.055
+  name "south passage rail"
+  children [
+    Shape {
+      appearance PBRAppearance { baseColor 0.76 0.25 0.14 }
+      geometry Box { size 0.32 0.04 0.11 }
+    }
+  ]
+  boundingObject Box { size 0.32 0.04 0.11 }
+}
 Robot {
   translation 0 0 0.027
   name "CSC 440 rover"

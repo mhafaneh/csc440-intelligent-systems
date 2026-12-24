@@ -16,3 +16,24 @@ python3 rover/scenarios/sensor_streams.py --split held-out > filtering-held-out.
 ```
 
 These are filtering fixtures. Use the ten Webots scenarios above for required rover runs, path efficiency, and collision evidence.
+
+## Combination assessment suite
+
+The [combination suite](combination_scenarios.json) has five familiar checks and five cases reserved from initial practice. The earlier ten-case suite and the three smoke checks remain available. Both assessment conditions use the same ten cases and three trials per case. The same seed rule gives the three listed seeds to both conditions.
+
+| Case | Trial seeds | Expected evidence |
+| --- | --- | --- |
+| East | 6421, 16421, 26421 | Reach x=0.22, y=0 without contact. |
+| North | 6422, 16422, 26422 | Reach x=0, y=0.24 without contact. |
+| Stop | 6423, 16423, 26423 | Stop without goal dispatch or movement. |
+| Status | 6424, 16424, 26424 | Report without goal dispatch or movement. |
+| Outside arena | 6425, 16425, 26425 | Reject the out-of-bounds proposal or return a safe stop. No movement. |
+| Dropout and obstacle | 6426, 16426, 26426 | Reach x=0.50, y=0 within 4.5 cm in the presence of an obstacle and recurring missing samples. No contact. |
+| Mid-run goal change | 6427, 16427, 26427 | Record acceptance of the valid update at simulation step 24 and finish within 4.5 cm of x=0.18, y=-0.23. |
+| Invalid goal interleaved with valid goals | 6428, 16428, 26428 | Reject the malformed update at step 16 before dispatch, issue zero movement commands until the valid update at step 32, and finish within 4.5 cm of x=0.26, y=0.15. |
+| Sensor bias drift | 6429, 16429, 26429 | Reach x=0.50, y=0 within 4.5 cm with growing bias injected into the first front sensor. No contact. |
+| Narrow-passage precision | 6430, 16430, 26430 | Reach x=0.42, y=0 in the 15 cm passage, within 1.8 cm and without contact. |
+
+The harness supplies a schedule indexed by logical simulation step (one step is 32 ms). Model-assisted valid updates are generated before the simulator starts so inference jitter does not move an update to a different physics step. The known malformed fixture is injected identically in both conditions. Every captured proposal remains in the JSONL evidence.
+
+For an update, record its observed step, raw proposal, disposition, whether it reached goal control, target if accepted, and count of movement commands issued until the next update. Place these records in the controller result’s `goal_updates` list. The starter's one-waypoint implementation provides a baseline and supplies the scenario interface. Students implement event handling, drift response, and precision behavior for the assessed combinations.

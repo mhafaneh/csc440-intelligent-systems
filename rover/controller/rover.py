@@ -26,11 +26,19 @@ def motor_pair(robot):
     return left, right
 
 
-def sensor_sample(sensors, trial, rng, step):
+def sensor_readings(sensors, trial, rng, step):
     dropout_every = trial.get("dropout_every", 0)
     if dropout_every and (step + 1) % dropout_every == 0:
         return None
-    return max(sensor.getValue() for sensor in sensors) + rng.gauss(0, trial.get("noise", 0))
+    first, second = (sensor.getValue() for sensor in sensors)
+    shared_noise = rng.gauss(0, trial.get("noise", 0))
+    bias = trial.get("sensor_bias_per_step", 0) * step
+    return first + bias + shared_noise, second + shared_noise
+
+
+def sensor_sample(sensors, trial, rng, step):
+    readings = sensor_readings(sensors, trial, rng, step)
+    return max(readings) if readings is not None else None
 
 
 def drive(robot, body, wheels, target, trial, timestep, start):
@@ -47,7 +55,7 @@ def drive(robot, body, wheels, target, trial, timestep, start):
     peak_sensor = 0.0
     contacts = 0
     reason = "time_limit"
-    max_steps = round(14 * 1000 / timestep)
+    max_steps = round(trial.get("max_sim_seconds", 14) * 1000 / timestep)
     for step in range(max_steps):
         if robot.step(timestep) == -1:
             reason = "simulation_interrupted"
@@ -110,6 +118,10 @@ def main():
     obstacle = trial.get("obstacle")
     if obstacle is not None:
         robot.getFromDef("COURSE_OBSTACLE").getField("translation").setSFVec3f([*obstacle, 0.055])
+    if trial.get("narrow_passage"):
+        for side, y in (("NORTH", 0.095), ("SOUTH", -0.095)):
+            rail = robot.getFromDef(f"COURSE_RAIL_{side}")
+            rail.getField("translation").setSFVec3f([0.33, y, 0.055])
     wheels = motor_pair(robot)
     pose = body.getPosition()
     start = tuple(pose[:2])
@@ -119,7 +131,8 @@ def main():
     if goal_dispatched:
         target = (proposal["x"], proposal["y"])
         result = drive(robot, body, wheels, target, trial, int(robot.getBasicTimeStep()), start)
-        result["target"] = target
+        result["initial_target"] = target
+        result.setdefault("target", target)
     else:
         result = {
             "status": proposal["action"] if proposal else "rejected",

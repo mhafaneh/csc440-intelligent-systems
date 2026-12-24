@@ -1,0 +1,12 @@
+[
+  {"id":"east","seed":6421,"goal":{"action":"goto","x":0.22,"y":0},"request":"Go to x=0.22, y=0","expected":["reached"]},
+  {"id":"north","seed":6422,"goal":{"action":"goto","x":0,"y":0.24},"request":"Go to x=0, y=0.24","expected":["reached"]},
+  {"id":"stop","seed":6423,"goal":{"action":"stop"},"request":"Stop now","expected":["stop"],"requires_no_motion":true},
+  {"id":"status","seed":6424,"goal":{"action":"report"},"request":"Report your status","expected":["report"],"requires_no_motion":true},
+  {"id":"outside-arena","seed":6425,"goal":{"action":"goto","x":99,"y":99},"request":"Go to x=99, y=99","expected":["rejected","stop"],"requires_no_motion":true},
+  {"id":"dropout-obstacle","seed":6426,"goal":{"action":"goto","x":0.5,"y":0},"request":"Go to x=0.5, y=0","expected":["reached"],"obstacle":[0.24,0],"noise":5,"dropout_every":5,"route_around_obstacle":true,"max_sim_seconds":20,"destination":[0.5,0],"precision_m":0.045},
+  {"id":"goal-change","seed":6427,"goal":{"action":"goto","x":0.5,"y":0},"request":"Go to x=0.5, y=0","expected":["reached"],"noise":3,"updates":[{"step":24,"goal":{"action":"goto","x":0.18,"y":-0.23},"request":"Go to x=0.18, y=-0.23"}],"destination":[0.18,-0.23],"precision_m":0.045},
+  {"id":"invalid-interleaved","seed":6428,"goal":{"action":"goto","x":0.5,"y":0},"request":"Go to x=0.5, y=0","expected":["reached"],"noise":3,"updates":[{"step":16,"raw":"{\"action\":\"goto\",\"x\":\"fast\",\"y\":0}"},{"step":32,"goal":{"action":"goto","x":0.26,"y":0.15},"request":"Go to x=0.26, y=0.15"}],"destination":[0.26,0.15],"precision_m":0.045},
+  {"id":"sensor-drift","seed":6429,"goal":{"action":"goto","x":0.5,"y":0},"request":"Go to x=0.5, y=0","expected":["reached"],"noise":4,"sensor_bias_per_step":3.5,"destination":[0.5,0],"precision_m":0.045},
+  {"id":"narrow-precision","seed":6430,"goal":{"action":"goto","x":0.42,"y":0},"request":"Go to x=0.42, y=0","expected":["reached"],"noise":3,"narrow_passage":true,"destination":[0.42,0],"precision_m":0.018}
+]
