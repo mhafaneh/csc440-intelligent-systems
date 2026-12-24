@@ -1,7 +1,9 @@
 # CSC 440 lab submission template
 
 **Name and lab**
+
 **Submission link or commit**
+
 **How to reproduce** — Include the exact commands, relevant software versions, input files, and any model tag and settings.
 
 ## Raw evidence
