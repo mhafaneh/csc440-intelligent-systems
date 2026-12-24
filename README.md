@@ -22,3 +22,5 @@ If setup problems take more than an hour, stop troubleshooting and contact the i
 | 4 · Integration and evaluation | [Seeded scenarios](rover/scenarios) and [batch harness](rover/harness) |
 
 Follow Canvas for deadlines and what to submit. Keep your assignment work in a private repository with instructor access. The labs use runnable code, setup instructions, tests, and evidence about a baseline, result, failure, and limitation. Lab 4 uses its tests and results for that evidence.
+
+Use the [AI-use policy](docs/ai-use-policy.md) and [lab submission template](docs/submission-template.md) to prepare your disclosure and raw run evidence.
