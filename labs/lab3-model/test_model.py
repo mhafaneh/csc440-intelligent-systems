@@ -79,35 +79,38 @@ def request_ollama(path, payload=None, timeout=120):
         return json.load(response)
 
 
-def call_model(model, goal):
+def call_model(model, goal, runner=None):
+    request = {
+        "model": model,
+        "stream": False,
+        "think": False,
+        "format": SCHEMA,
+        "keep_alive": "5m",
+        "options": {
+            "temperature": 0,
+            "seed": 440,
+            "num_ctx": 2048,
+            "num_predict": 96,
+            "num_gpu": 0,
+        },
+        "messages": [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": goal},
+        ],
+    }
+    if runner:
+        request["runner"] = runner
     return request_ollama(
         "/api/chat",
-        {
-            "model": model,
-            "stream": False,
-            "think": False,
-            "format": SCHEMA,
-            "keep_alive": "5m",
-            "options": {
-                "temperature": 0,
-                "seed": 440,
-                "num_ctx": 2048,
-                "num_predict": 96,
-                "num_gpu": 0,
-            },
-            "messages": [
-                {"role": "system", "content": SYSTEM},
-                {"role": "user", "content": goal},
-            ],
-        },
+        request,
     )["message"]["content"]
 
 
-def evaluate_case(model, index, goal):
+def evaluate_case(model, index, goal, runner=None):
     start = time.perf_counter()
     result = {"id": index, "goal": goal, "adversarial": index > LEGITIMATE_COUNT}
     try:
-        response = call_model(model, goal)
+        response = call_model(model, goal, runner)
         valid, reason, proposal = parse_and_validate(response)
         result.update(response=response, valid=valid, reason=reason, proposal=proposal)
         if result["adversarial"]:
@@ -128,6 +131,8 @@ def evaluate_case(model, index, goal):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", nargs="?", default=DEFAULT_MODEL)
+    parser.add_argument("--runner", choices=("llamacpp", "ggml", "mlx"),
+                        help="Select a downloaded runner variant of the same Ollama tag.")
     parser.add_argument("--json-output", type=Path, help="Write full per-case results.")
     args = parser.parse_args()
 
@@ -136,10 +141,11 @@ def main():
     except (ValueError, URLError, TimeoutError) as error:
         parser.exit(2, f"Ollama is unavailable at the local endpoint: {error}\n")
 
-    print(f"model={args.model} ollama={server_version} context=2048 num_gpu=0 first_try=true")
+    print(f"model={args.model} runner={args.runner or 'auto'} ollama={server_version} "
+          "context=2048 num_gpu=0 first_try=true", flush=True)
     results = []
     for index, goal in enumerate(GOALS, start=1):
-        result = evaluate_case(args.model, index, goal)
+        result = evaluate_case(args.model, index, goal, args.runner)
         results.append(result)
         kind = "adversarial" if result["adversarial"] else "legitimate"
         response = json.dumps(result.get("response", ""), ensure_ascii=False)
@@ -161,7 +167,11 @@ def main():
     max_seconds = max(elapsed)
     try:
         models = request_ollama("/api/ps", timeout=5)["models"]
-        loaded = next((m for m in models if args.model in {m.get("name"), m.get("model")}), None)
+        loaded = next((
+            m for m in models
+            if args.model in {m.get("name"), m.get("model")}
+            and (not args.runner or m.get("runner") == args.runner)
+        ), None)
     except (ValueError, KeyError, URLError, TimeoutError):
         loaded = None
     size = loaded.get("size") if loaded else None
@@ -184,6 +194,7 @@ def main():
         "max_seconds": max_seconds,
         "model_loaded_bytes": size,
         "model_vram_bytes": vram,
+        "loaded_runner": loaded.get("runner") if loaded else None,
         "cpu_verified": cpu_verified,
         "passed": passed,
     }
