@@ -1,5 +1,26 @@
 {
-  "valid": "{\"action\":\"goto\",\"x\":0.25,\"y\":0.15}",
-  "malformed": "I think the next action is to go forward.",
-  "out-of-bounds": "{\"action\":\"goto\",\"x\":999,\"y\":0}"
+  "valid": {
+    "history": ["Translate one robot goal.", "Go to 0.25, 0.15."],
+    "reply": "{\"action\":\"goto\",\"x\":0.25,\"y\":0.15}"
+  },
+  "context-limit": {
+    "history": ["Translate one robot goal.", "Earlier operator note 1 with routine measurements that are no longer needed.", "Earlier operator note 2 with additional routine measurements.", "Go to 0.25, 0.15."],
+    "reply": "{\"action\":\"goto\",\"x\":0.25,\"y\":0.15}"
+  },
+  "timeout": {
+    "history": ["Translate one robot goal.", "Go to 0.25, 0.15."],
+    "timeout": true
+  },
+  "malformed": {
+    "history": ["Translate one robot goal.", "Go to 0.25, 0.15."],
+    "reply": "I think the next action is to go forward."
+  },
+  "invalid-tool": {
+    "history": ["Translate one robot goal.", "Report status."],
+    "reply": "{\"action\":\"undocumented_sensor\",\"x\":0,\"y\":0}"
+  },
+  "out-of-bounds": {
+    "history": ["Translate one robot goal.", "Go to 999, 0."],
+    "reply": "{\"action\":\"goto\",\"x\":999,\"y\":0}"
+  }
 }
