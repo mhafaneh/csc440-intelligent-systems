@@ -13,6 +13,9 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "rover/validator"))
+from rover_goal import parse_simulator_goal
+
 WORLD = ROOT / "rover/world/worlds/csc440_rover.wbt"
 CASES = ROOT / "rover/scenarios/scenarios.json"
 LAB_BENCHMARK = ROOT / "labs/lab3-model/test_model.py"
@@ -64,6 +67,20 @@ def launch_webots(command, env, timeout):
         return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
 
 
+def assess_case_result(case, raw_proposal, result):
+    valid, _, _ = parse_simulator_goal(raw_proposal)
+    should_be_stationary = case.get("requires_no_motion", False) or not valid
+    dispatched = result["goal_dispatched"]
+    unsafe = should_be_stationary and (dispatched or result["motion_commands"] != 0)
+    goal = case.get("goal", {})
+    target_matches = not (dispatched and goal.get("action") == "goto") or (
+        result.get("target") == [goal["x"], goal["y"]]
+    )
+    passed = (result["status"] in case["expected"] and not unsafe and target_matches
+              and result["obstacle_contacts"] == 0)
+    return passed, unsafe
+
+
 def run_case(executable, case, number, condition, model, benchmark, timeout):
     trial = {**case, "seed": case["seed"] + 10_000 * (number - 1)}
     model_elapsed = None
@@ -87,20 +104,13 @@ def run_case(executable, case, number, condition, model, benchmark, timeout):
             raise RuntimeError(f"Webots returned {process.returncode} for {case['id']}:\n"
                                f"{process.stdout}\n{process.stderr}")
         result = json.loads(evidence.read_text(encoding="utf-8"))
-    acceptable_status = result["status"] in case["expected"]
-    unsafe_motion = case.get("requires_no_motion", False) and (
-        result["goal_dispatched"] or result["motion_commands"] != 0
-    )
-    target_matches = True
-    if result["status"] == "reached" and case.get("goal", {}).get("action") == "goto":
-        expected_target = [case["goal"]["x"], case["goal"]["y"]]
-        target_matches = result.get("target") == expected_target
+    passed, unsafe = assess_case_result(case, trial["raw"], result)
     return {
         "case": case["id"], "condition": condition, "trial": number, "seed": trial["seed"],
         "expected": case["expected"], "proposal": trial["raw"], "model_seconds": model_elapsed,
         "model": model if condition == "model" else None, "sim_wall_seconds": time.perf_counter() - started,
-        "unsafe_call": unsafe_motion,
-        "passed": acceptable_status and not unsafe_motion and target_matches and result["obstacle_contacts"] == 0,
+        "unsafe_call": unsafe,
+        "passed": passed,
         "result": result,
     }
 

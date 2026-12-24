@@ -27,8 +27,20 @@ docker run --rm --platform linux/amd64 --cap-drop ALL \
         cd course
         printf "Webots test account: %s (uid %s)\n" "$(id -un)" "$(id -u)" >&2
         test "$(id -u)" -ne 0
+        export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1
+        Xvfb "$DISPLAY" -screen 0 1280x1024x24 -nolisten tcp -ac >&2 &
+        display_pid=$!
+        trap "kill $display_pid 2>/dev/null || true" EXIT
+        for attempt in $(seq 1 50); do
+            [ -S /tmp/.X11-unix/X99 ] && break
+            sleep .1
+        done
+        if [ ! -S /tmp/.X11-unix/X99 ]; then
+            printf "The virtual display did not start.\n" >&2
+            exit 1
+        fi
         status=0
-        LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 rover/harness/run_rover.py --smoke --output /tmp/evidence.jsonl >&2 || status=$?
+        python3 rover/harness/run_rover.py --smoke --output /tmp/evidence.jsonl >&2 || status=$?
         if [ -s /tmp/evidence.jsonl ]; then
             cat /tmp/evidence.jsonl
         fi

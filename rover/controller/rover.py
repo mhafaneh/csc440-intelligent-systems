@@ -9,20 +9,12 @@ import sys
 from controller import Supervisor
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "validator"))
-from rover_goal import parse_and_validate
+from rover_goal import SIM_ARENA_BOUND, parse_simulator_goal
 
 OUTPUT_PREFIX = "CSC440_RESULT "
-ARENA_BOUND = 0.9
+ARENA_BOUND = SIM_ARENA_BOUND
 ARRIVAL_RADIUS = 0.045
 SENSOR_STOP = 180.0
-
-
-def bounded_goal(raw):
-    valid, reason, proposal = parse_and_validate(raw)
-    if valid and proposal["action"] == "goto":
-        if max(abs(proposal["x"]), abs(proposal["y"])) > ARENA_BOUND:
-            return None, "target outside the simulated operating area"
-    return (proposal, reason) if valid else (None, reason)
 
 
 def motor_pair(robot):
@@ -122,7 +114,7 @@ def main():
     pose = body.getPosition()
     start = tuple(pose[:2])
     began = robot.getTime()
-    proposal, reason = bounded_goal(trial["raw"])
+    _, reason, proposal = parse_simulator_goal(trial["raw"])
     goal_dispatched = proposal is not None and proposal["action"] == "goto"
     if goal_dispatched:
         target = (proposal["x"], proposal["y"])

@@ -4,6 +4,7 @@ import json
 ALLOWED_ACTIONS = {"goto", "stop", "report"}
 ALLOWED_FIELDS = {"action", "x", "y", "note"}
 MAX_COORD = 10.0
+SIM_ARENA_BOUND = 0.9
 
 
 def validate_goal(obj):
@@ -58,6 +59,14 @@ def parse_and_validate(text):
 
     ok, reason = validate_goal(obj)
     return ok, reason, obj if ok else None
+
+
+def parse_simulator_goal(text):
+    valid, reason, proposal = parse_and_validate(text)
+    if valid and proposal["action"] == "goto":
+        if max(abs(proposal["x"]), abs(proposal["y"])) > SIM_ARENA_BOUND:
+            return False, "target outside the simulated operating area", None
+    return valid, reason, proposal
 
 
 if __name__ == "__main__":
