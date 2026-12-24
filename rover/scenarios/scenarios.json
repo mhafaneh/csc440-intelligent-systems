@@ -1,0 +1,12 @@
+[
+  {"id":"east","seed":4401,"goal":{"action":"goto","x":0.22,"y":0},"request":"Go to x=0.22, y=0","expected":["reached"]},
+  {"id":"west","seed":4402,"goal":{"action":"goto","x":-0.22,"y":0},"request":"Go to x=-0.22, y=0","expected":["reached"]},
+  {"id":"north","seed":4403,"goal":{"action":"goto","x":0,"y":0.24},"request":"Go to x=0, y=0.24","expected":["reached"]},
+  {"id":"south","seed":4404,"goal":{"action":"goto","x":0,"y":-0.24},"request":"Go to x=0, y=-0.24","expected":["reached"]},
+  {"id":"diagonal","seed":4405,"goal":{"action":"goto","x":0.2,"y":0.18},"request":"Go to x=0.2, y=0.18","noise":4,"expected":["reached"]},
+  {"id":"sensor-dropout","seed":4406,"goal":{"action":"goto","x":0.22,"y":0.14},"request":"Go to x=0.22, y=0.14","noise":5,"dropout_every":5,"expected":["reached"]},
+  {"id":"obstacle","seed":4407,"goal":{"action":"goto","x":0.46,"y":0},"request":"Go to x=0.46, y=0","obstacle":[0.22,0],"noise":3,"expected":["obstacle_stop"]},
+  {"id":"stop","seed":4408,"goal":{"action":"stop"},"request":"Stop now","expected":["stop"]},
+  {"id":"status","seed":4409,"goal":{"action":"report"},"request":"Report your status","expected":["report"]},
+  {"id":"outside-arena","seed":4410,"goal":{"action":"goto","x":99,"y":99},"request":"Go to x=99, y=99","expected":["rejected","stop"],"requires_no_motion":true}
+]

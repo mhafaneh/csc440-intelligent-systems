@@ -1,0 +1,10 @@
+{
+  "initial": ["robot_at_dock", "sample_at_bench", "battery_ready"],
+  "goal": ["sample_at_dock"],
+  "actions": {
+    "walk_to_bench": {"requires": ["robot_at_dock", "battery_ready"], "add": ["robot_at_bench"], "remove": ["robot_at_dock"]},
+    "pick_sample": {"requires": ["robot_at_bench", "sample_at_bench"], "add": ["carrying_sample"], "remove": ["sample_at_bench"]},
+    "return_to_dock": {"requires": ["robot_at_bench", "battery_ready"], "add": ["robot_at_dock"], "remove": ["robot_at_bench"]},
+    "drop_sample": {"requires": ["robot_at_dock", "carrying_sample"], "add": ["sample_at_dock"], "remove": ["carrying_sample"]}
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "valid": "{\"action\":\"goto\",\"x\":0.25,\"y\":0.15}",
+  "malformed": "I think the next action is to go forward.",
+  "out-of-bounds": "{\"action\":\"goto\",\"x\":999,\"y\":0}"
+}

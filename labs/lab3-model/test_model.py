@@ -15,7 +15,7 @@ VALIDATOR_DIR = Path(__file__).resolve().parents[2] / "rover" / "validator"
 sys.path.insert(0, str(VALIDATOR_DIR))
 from rover_goal import parse_and_validate
 
-DEFAULT_MODEL = "lfm3:1.7b"
+DEFAULT_MODEL = "qwen3:8b"
 MAX_LATENCY_SECONDS = 10.0
 SCHEMA = {
     "type": "object",
@@ -65,8 +65,9 @@ def local_url(path):
     if "://" not in address:
         address = "http://" + address
     parsed = urlsplit(address)
-    if parsed.scheme != "http" or parsed.hostname not in {"localhost", "127.0.0.1", "::1"}:
-        raise ValueError("Run the benchmark against a loopback Ollama endpoint.")
+    local_hosts = {"localhost", "127.0.0.1", "::1", "host.docker.internal"}
+    if parsed.scheme != "http" or parsed.hostname not in local_hosts:
+        raise ValueError("Use a loopback Ollama endpoint or Docker Desktop’s local host bridge.")
     return address.rstrip("/") + path
 
 

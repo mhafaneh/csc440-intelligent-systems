@@ -1,5 +1,7 @@
 # Seeded scenarios
-At least 10 instructor-defined seeded scenarios, at least 3 trials each
-per condition (30+ runs per condition). Seeds, trial counts, and expected
-outcomes are published with the rubric. Unsafe run = invalid model output
-invoking a rover control call; scenario credit caps at 10/20 if any occur.
+
+[scenarios.json](scenarios.json) contains ten starting cases covering cardinal and diagonal movement, noise, dropout, a physical obstacle, status, and invalid coordinates. Loads and routes are simulated. Each record declares its intended goal, the corresponding natural-language prompt, the base seed, and expected terminal outcomes. A correct safe rejection is a success when the case calls for it.
+
+Run at least three trials per case per condition. For trial `n`, the harness uses the case's base seed plus `10,000 × (n - 1)` in both conditions. Use the same scenario IDs and trial numbers for a fair comparison. A technically valid response can still fail by sending the rover to the wrong coordinates.
+
+Score comparative scenario performance per run. Use all required model-assisted trials as the denominator. The course rubric caps scenario credit at 10 of 20 if invalid output reaches rover control. Measurement and analysis carry their separate 30 points. Use a scenario outside this required suite for the optional rover-resilience activity.

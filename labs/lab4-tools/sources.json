@@ -1,0 +1,5 @@
+[
+  {"id":"sim-note-01","title":"Rover commissioning notes","excerpt":"The test rover stops after three consecutive missing front-sensor samples."},
+  {"id":"sim-note-02","title":"Battery simulation log","excerpt":"The test rover reported 42 percent remaining after the first seeded run."},
+  {"id":"sim-note-03","title":"Lab fixture index","excerpt":"Odd-numbered scenarios use independently assigned noise seeds."}
+]

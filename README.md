@@ -1,50 +1,24 @@
-# CSC 440 – Intelligent Systems
+# CSC 440 · Intelligent Systems
 
 Spring 2027, Baldwin Wallace University
 
 Co-instructors: Mick Afaneh and Ken Atchinson
 
-## Start in the managed environment
+## Start on your own computer
 
-Use the course-managed environment first. The instructors will provide its access instructions in Canvas after the student-account smoke test. The tools and model access required for this course are free. No paid API, subscription, or textbook purchase is required. Students may use a modest laptop to connect to the managed environment.
+The required tools are free. Start with Python 3.12 or later and a copy of this repository. Most Python activities run offline with the standard library. Install Webots R2025a for the rover work. Install the current stable Ollama and pull only `qwen3:8b` when you reach local model work. The course tested Ollama 0.40.25 and the Q4_K_M model artifact `500a1f067a9f`.
 
-If local setup takes more than an hour, stop troubleshooting, switch to the managed environment, and contact the instructors.
+[Setup and smoke test](docs/README.md) · [Unit starter releases](https://github.com/mhafaneh/csc440-intelligent-systems/releases)
 
-| Component | Course version |
+If setup problems take more than an hour, stop troubleshooting and contact the instructors for the managed fallback. No hardware purchase, paid API, or textbook purchase is required.
+
+## Starter files
+
+| Unit | Files |
 | --- | --- |
-| Python | 3.12 or newer |
-| Webots | R2025a |
-| Ollama | Current stable. Initial benchmark runtime: 0.40.25. Record the exact version for your run. |
-| Model | Start with `lfm3:1.7b`. Use a larger course-approved tag only after the smaller one is tested. |
+| 1 · Search and uncertainty | [Lab 1 grid-search baseline](labs/lab1-search) and [Lab 2 Connect Four, planning, and transition fixtures](labs/lab2-reasoning) |
+| 2 · Model integration and guardrails | [Lab 3 benchmark and leakage exercise](labs/lab3-model), [Lab 4 simulated tools and source verification](labs/lab4-tools), and the [midterm code preview](midterm) |
+| 3 · Embodied intelligence | [Webots world](rover/world), [rover controller](rover/controller), and [goal validator](rover/validator) |
+| 4 · Integration and evaluation | [Seeded scenarios](rover/scenarios) and [batch harness](rover/harness) |
 
-The instructor-approved model tag, quantization, and exact runtime version for student use will be recorded when the managed environment is verified.
-
-## Repository layout
-
-| Path | Content |
-| --- | --- |
-| `labs/lab1-search/`, `labs/lab2-reasoning/`, `labs/lab4-tools/` | Assignment scaffold directories |
-| `labs/lab3-model/` | Standard-library-only local model benchmark and setup notes |
-| `rover/validator/` | Goal-validation starter interface |
-| `rover/world/`, `rover/controller/`, `rover/scenarios/`, `rover/harness/` | Reserved for simulation assets, seeded scenarios, and the batch runner |
-| `midterm/` | Reserved for the debugging-audit starter |
-| `docs/` | Reserved for managed and local setup instructions |
-
-This is the initial scaffold. Placeholder directories will be filled as starter material lands. Unit release tags will identify reviewed starter snapshots.
-
-## Verification and submissions
-
-Run the validator examples without installing a model:
-
-```sh
-python3 rover/validator/rover_goal.py
-```
-
-With Ollama running inside the managed environment or on the local machine:
-
-```sh
-ollama show lfm3:1.7b
-python3 labs/lab3-model/test_model.py lfm3:1.7b
-```
-
-Use the Canvas instructions to copy the starter material and submit your repository link. Keep your assignment work in a private repository with instructor access. Labs include runnable code, setup instructions, tests, and a brief account of your baseline, result, failure, and limitation. Lab 4 uses its tests and results for that account.
+Follow Canvas for deadlines and what to submit. Keep your assignment work in a private repository with instructor access. The labs use runnable code, setup instructions, tests, and evidence about a baseline, result, failure, and limitation. Lab 4 uses its tests and results for that evidence.
