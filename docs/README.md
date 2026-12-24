@@ -14,7 +14,7 @@ The early labs, source-verification fixtures, and midterm preview need no packag
 
 ## Add local inference for Unit 2
 
-Install the [current stable Ollama](https://ollama.com/download). If its server is already running, use it. On macOS or Linux, if the command-line install has not started a server, run `ollama serve` in another terminal.
+Use local `qwen3:8b` with Ollama as the primary path, the free BW managed environment as the fallback, and the 8 GB M1 MacBook Air as an optional local trial pending a physical test. Install the [current stable Ollama](https://ollama.com/download). If its server is already running, use it. On macOS or Linux, if the command-line install has not started a server, run `ollama serve` in another terminal.
 
 ```sh
 ollama --version

@@ -1,6 +1,6 @@
 # Seeded scenarios
 
-[scenarios.json](scenarios.json) contains ten starting cases covering cardinal and diagonal movement, noise, dropout, a physical obstacle, status, and invalid coordinates. Loads and routes are simulated. Each record declares its intended goal, the corresponding natural-language prompt, the base seed, and expected terminal outcomes. A correct safe rejection is a success when the case calls for it.
+[scenarios.json](scenarios.json) is the practice suite. It covers cardinal and diagonal movement, noise, dropout, a physical obstacle, status, and invalid coordinates. Use [combination_scenarios.json](combination_scenarios.json) for the graded Final Project Comparative Evaluation. Each record declares its intended goal, the corresponding natural-language prompt, the base seed, and expected terminal outcomes. A correct safe rejection is a success when the case calls for it.
 
 Run at least three trials per case per condition. For trial `n`, the harness uses the case's base seed plus `10,000 × (n - 1)` in both conditions. Use the same scenario IDs and trial numbers for a fair comparison. A technically valid response can still fail by sending the rover to the wrong coordinates.
 
@@ -15,7 +15,7 @@ python3 rover/scenarios/sensor_streams.py --split development > filtering-dev.js
 python3 rover/scenarios/sensor_streams.py --split held-out > filtering-held-out.jsonl
 ```
 
-These are filtering fixtures. Use the ten Webots scenarios above for required rover runs, path efficiency, and collision evidence.
+Use these fixtures for filter tuning and held-out evaluation. The Webots case sets provide separate path-efficiency and collision evidence.
 
 ## Combination assessment suite
 

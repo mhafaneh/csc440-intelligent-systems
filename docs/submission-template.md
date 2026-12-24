@@ -2,7 +2,7 @@
 
 **Name and lab**
 
-**Submission link or commit**
+**Private GitHub repository URL and exact commit SHA** — A free GitHub account is sufficient. Invite both Mick Afaneh and Ken Atchinson, then enter the private repository URL and exact commit SHA in Canvas. Include the required evidence at that commit. Contact the instructors for a free upload route if account or access setup blocks you.
 
 **How to reproduce** — Include the exact commands, relevant software versions, input files, and any model tag and settings.
 
