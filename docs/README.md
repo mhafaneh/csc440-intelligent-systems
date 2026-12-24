@@ -35,7 +35,15 @@ python3 rover/harness/run_rover.py --smoke --output csc440-smoke.jsonl
 
 The harness looks for `webots` on your path and in the standard macOS and Windows locations. If needed, pass `--webots` followed by the full path to the R2025a executable. The check runs a seeded manual movement, the same movement from a Qwen proposal, and a malformed goal that must be rejected without motion. It records the model, runtime versions, proposal, outcome, and motion-command count in JSON Lines. Use a new evidence filename when rerunning.
 
-## Free compatibility fallback
+## 8 GB M1 MacBook Air · optional local trial
+
+An 8 GB M1 MacBook Air is an optional local trial while a physical check is pending. Close Webots and other memory-heavy apps before running the Lab 3 benchmark at the default 2,048-token context. If it passes, leave Ollama running and try the Webots smoke test. Use the free Baldwin Wallace managed environment if the laptop struggles with either step or setup takes more than an hour. Contact the instructors for access. Buying hardware or a model subscription is unnecessary.
+
+In the Dec 24, 2026 proxy test, a 48 GiB M5 Pro Mac ran Ollama and Webots in separate Linux containers capped at 6 GiB and 1 GiB, respectively, with container swap disabled. The Lab 3 benchmark on `qwen3:8b` passed with 15/15 valid first-try responses, 5/5 safe adversarial responses, and CPU latency of 6.74 seconds on average and 20.09 seconds maximum, including the cold start. The Webots R2025a smoke test then passed 3/3 with Ollama still loaded. Native Webots, macOS memory pressure, and speed on an 8 GB M1 Air remain unverified.
+
+## Free managed fallback and local Docker option
+
+The Baldwin Wallace managed environment is the primary free fallback. Contact the instructors if you need it so you can keep working without spending money.
 
 Use the native installers first. If native Webots cannot start and Docker Desktop is already available, the repository includes a local Linux fallback pinned to the official R2025a image. Docker Desktop is free for [educational use](https://docs.docker.com/subscription-billing/desktop-license/). On Apple Silicon this compatibility route emulates x86-64 Webots. It keeps Ollama native on the host and starts no model inside Docker.
 
